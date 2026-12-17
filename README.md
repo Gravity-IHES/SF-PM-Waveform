@@ -1,6 +1,8 @@
 # Schwarzschild scattering waveform through 6PM
 
-This repository gives the exact time-domain quadrupole waveform at first order in the mass ratio. It covers PM orders 1 through 6 and all three independent modes, $m=0,1,2$, with full velocity dependence. It also includes the PN-regular change of basis and the factorized remainder through 6PM.
+This GitHub repository accompanies the paper **Gravitational Radiation from Extreme-Mass-Ratio Encounters to All Orders in Velocity** by Sara Maggio, Julio Parra-Martinez, and Davide Usseglio.
+
+It contains the exact time-domain quadrupole waveform at first order in the mass ratio. It covers PM orders 1 through 6 and all three independent modes, $m=0,1,2$, with full velocity dependence. It also includes the PN-regular change of basis and the factorized remainder through 6PM.
 
 **Mathematica 15 or later is required.** Download the entire repository and keep the directory structure intact. Open [ExtractWaveformExample.nb](ExtractWaveformExample.nb) for the native walkthrough. [polylog_addition.nb](polylog_addition.nb) gives the optional PolyLogTools conversion. For a concise guide to working directly in Mathematica, see [README.txt](README.txt).
 

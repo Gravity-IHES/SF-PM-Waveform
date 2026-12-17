@@ -1,6 +1,10 @@
 Schwarzschild scattering waveform through 6PM
 =============================================
 
+This GitHub repository accompanies the paper
+"Gravitational Radiation from Extreme-Mass-Ratio Encounters to All Orders in Velocity"
+by Sara Maggio, Julio Parra-Martinez, and Davide Usseglio.
+
 This folder contains the exact quadrupolar scattering waveform at first
 order in the mass ratio. It covers PM orders 1 through 6 and the modes
 m = 0, 1, 2 at full velocity dependence.

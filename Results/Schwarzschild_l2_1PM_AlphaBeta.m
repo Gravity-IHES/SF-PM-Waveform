@@ -11,8 +11,8 @@ The default GPL is Mathematica 15's GeneralizedPolyLog[letterList,z].
 Pass Inactive[GeneralizedPolyLog] as the final argument to display the GPL
 words before automatic simplification, or pass a compatible evaluator g.
 
-x=Sqrt[(1-v)/(1+v)], U=v*u/b,
-t=(U+Sqrt[U^2+1-v^2])/Sqrt[1-v^2], L=Log[4 G M/b].
+x=Sqrt[(1-v)/(1+v)], U=gamma*v*u/b, gamma=1/Sqrt[1-v^2],
+t=U+Sqrt[1+U^2], L=Log[4 G M/b].
 alpha=(t-I*x)/(t+I*x), beta=(x*t-I)/(x*t+I).
 The physical strain from H^(1) includes (G mu/r_obs),
 the equatorial spin-weighted harmonic and (G M/(b v^2))^1.

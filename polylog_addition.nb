@@ -145,7 +145,7 @@ the round trip.", "Text"],
                "GeneralizedPolyLog", "]"}], ",", "SFPMInertG"}], "]"}], 
          "===", "block219GPL"}]], "Input"], Cell[BoxData["True"], "Output"]}, 
     Open]], Cell["For a numerical check use the same point as in \
-ExtractWaveformExample.nb, with v = U = 3/5. SFPMAlpha and SFPMBeta compute \
+ExtractWaveformExample.nb, with v = 3/5 and U = 3/4. SFPMAlpha and SFPMBeta compute \
 the two physical endpoint phases. Here we convert back and evaluate with \
 Mathematica's native GPLs.", "Text"], 
   Cell[CellGroupData[

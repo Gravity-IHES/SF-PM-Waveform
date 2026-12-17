@@ -144,27 +144,19 @@ Cell[BoxData[
    RowBox[{
     RowBox[{"U", "\[LongEqual]", 
      FractionBox[
-      RowBox[{"u", " ", "v"}], "b"]}], ",", 
+      RowBox[{"\[Gamma]", " ", "u", " ", "v"}], "b"]}], ",",
     RowBox[{"x", "\[LongEqual]", 
      SqrtBox[
       FractionBox[
        RowBox[{"1", "-", "v"}], 
        RowBox[{"v", "+", "1"}]]]}], ",", 
-    RowBox[{"t", "\[LongEqual]", 
-     FractionBox[
-      RowBox[{
-       SqrtBox[
-        RowBox[{
-         SuperscriptBox["U", "2"], "-", 
-         SuperscriptBox["v", "2"], "+", "1"}]], "+", "U"}], 
-      SqrtBox[
-       RowBox[{"1", "-", 
-        SuperscriptBox["v", "2"]}]]]}]}], "}"}], 
+    RowBox[{"t", "\[LongEqual]",
+     RowBox[{"U", "+", SqrtBox[RowBox[{"1", "+", SuperscriptBox["U", "2"]}]]}]}]}], "}"}],
   TraditionalForm]], "DisplayFormula",ExpressionUUID->"8e44b245-8765-4b5c-\
 bd42-35488208eea8"],
 
 Cell["\<\
-U is the scaled retarded time and t is the rationalized observer variable. \
+Here \[Gamma] is the Lorentz factor, U is the scaled retarded time and t is the rationalized observer variable. \
 The physical domain is 0 < x < 1 and t > 0. The remaining variables are\
 \>", "Text",ExpressionUUID->"40c70fe7-31a5-4b6b-9917-9a0863314c3e"],
 
@@ -746,8 +738,8 @@ Cell[BoxData[
  RowBox[{
   RowBox[{"v0", "=", 
    FractionBox["3", "5"]}], ";", 
-  RowBox[{"U0", "=", 
-   FractionBox["3", "5"]}], ";", 
+  RowBox[{"U0", "=",
+   FractionBox["3", "4"]}], ";",
   RowBox[{"GMoverB", "=", 
    FractionBox["1", "40"]}], ";", 
   RowBox[{"x0", "=", 
@@ -755,16 +747,8 @@ Cell[BoxData[
     FractionBox[
      RowBox[{"1", "-", "v0"}], 
      RowBox[{"1", "+", "v0"}]]]}], ";", 
-  RowBox[{"t0", "=", 
-   FractionBox[
-    RowBox[{"U0", "+", 
-     SqrtBox[
-      RowBox[{
-       SuperscriptBox["U0", "2"], "+", "1", "-", 
-       SuperscriptBox["v0", "2"]}]]}], 
-    SqrtBox[
-     RowBox[{"1", "-", 
-      SuperscriptBox["v0", "2"]}]]]}], ";", 
+  RowBox[{"t0", "=",
+   RowBox[{"U0", "+", SqrtBox[RowBox[{"1", "+", SuperscriptBox["U0", "2"]}]]}]}], ";",
   RowBox[{"L0", "=", 
    RowBox[{"Log", "[", 
     RowBox[{"4", " ", "GMoverB"}], "]"}]}], ";"}]], "Input",

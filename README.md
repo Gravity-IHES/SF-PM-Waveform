@@ -48,9 +48,9 @@ Load the matching order with `Get`. Multiple orders can coexist in one kernel. T
 The paper uses incoming speed $v$, retarded time $u$, impact parameter $b$, and primary mass $M$. The examples use `GNewton` for Newton's constant. The following definitions match the paper and the supplied notebooks.
 
 ```wolfram
-U = v u/b;
+U = v u/(b Sqrt[1-v^2]);
 x = Sqrt[(1-v)/(1+v)];
-t = (U + Sqrt[U^2+1-v^2])/Sqrt[1-v^2];
+t = U + Sqrt[1+U^2];
 gamma = (1+x^2)/(2 x);
 k = 1-x^2;
 L = Log[4 GNewton M/b];
@@ -85,7 +85,7 @@ Get["Results/Schwarzschild_l2_1PM_AlphaBeta.m"];
 h12AtPoint = N[SFPMWaveformH[1, 2, x0, t0, L0], 30];
 ```
 
-The block key is `{weight, blockIndex}`. The filter for coefficient rows uses `{mode, weight, blockIndex}`. The coefficient is the sum over all selected rows, including their distinct period and scale-log sectors. `SFPMWaveformWAlphaBeta` also returns `w32Explicit` directly. `SFPMWaveformW` substitutes the physical phases in `x,t`. The quick numerical example uses 1PM at $v=U=3/5$ and $GM/b=1/40$.
+The block key is `{weight, blockIndex}`. The filter for coefficient rows uses `{mode, weight, blockIndex}`. The coefficient is the sum over all selected rows, including their distinct period and scale-log sectors. `SFPMWaveformWAlphaBeta` also returns `w32Explicit` directly. `SFPMWaveformW` substitutes the physical phases in `x,t`. The quick numerical example uses 1PM at $v=3/5$, $U=3/4$ and $GM/b=1/40$.
 
 For a sum through 6PM, load all six AlphaBeta files and form `Sum[gPM^n SFPMWaveformH[n,m,x,t,L], {n,1,6}]`, using concrete `m` and the physical settings as needed. For numerical work, evaluating at a specified point can be more practical than expanding the complete symbolic sum. Apply the mass, distance, and harmonic factors only when the requested observable is the strain.
 

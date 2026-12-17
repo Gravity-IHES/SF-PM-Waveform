@@ -72,8 +72,8 @@ n labels the PM order, m labels the quadrupole mode, v is the incoming
 speed, u is retarded time, b is the impact parameter, and M is the primary
 mass. GNewton denotes Newton's constant in the Wolfram Language examples.
 
-  U = v u/b                       x = Sqrt[(1-v)/(1+v)]
-  t = (U + Sqrt[U^2+1-v^2])/Sqrt[1-v^2]
+  x = Sqrt[(1-v)/(1+v)]           U = v u/(b Sqrt[1-v^2])
+  t = U + Sqrt[1+U^2]
   gamma = (1+x^2)/(2 x)            k = 1-x^2
   L = Log[4 GNewton M/b]           gPM = GNewton M/(b v^2)
   alpha = (t-I x)/(t+I x)          beta = (x t-I)/(x t+I)
@@ -116,7 +116,7 @@ terms for a mode comes from SFPMWaveformTermsAlphaBeta. Use
 SFPMWaveformW[n,m,x,t,L] when you want the raw coefficient with the
 physical phases substituted. Pass an inactive GPL head to inspect the
 words, or accept the active defaults for evaluation. The quick numerical
-example uses the 1PM coefficient at v = U = 3/5 and GNewton M/b = 1/40.
+example uses the 1PM coefficient at v = 3/5, U = 3/4 and GNewton M/b = 1/40.
 
 The .m files store exact rational data and functions that assemble them.
 SFPMCoefficientRows[n] uses the row layout

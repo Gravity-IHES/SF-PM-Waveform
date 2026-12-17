@@ -1,0 +1,272 @@
+Notebook[{Cell["Schwarzschild scattering waveform", "Title"], 
+  Cell["Converting Mathematica 15 GPLs to PolyLogTools", "Subtitle"], 
+  Cell["This companion to ExtractWaveformExample.nb uses Mathematica 15 or \
+later. Keep the Results folder next to this notebook and evaluate the sections from \
+top to bottom. The conversion helpers and waveform examples also run in a \
+fresh kernel. PolyLogTools is needed for the final example that uses the \
+package itself.", "Text"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{"If", "[", RowBox[{RowBox[{"$VersionNumber", "<", "15"}], ",", 
+          RowBox[{RowBox[{"Print", "[", 
+              "\"This notebook requires Mathematica 15 or later.\"", "]"}], 
+            ";", RowBox[{"Abort", "[", "]"}]}]}], "]"}], ";"}]], "Input"], 
+  Cell["1  GPL notation and conversion helpers", "Section"], 
+  Cell["The paper writes a Goncharov polylogarithm as G(a1, \[Ellipsis], aw; \
+z). Mathematica 15 uses GeneralizedPolyLog[{a1, \[Ellipsis], aw}, z]. \
+PolyLogTools puts the same letters in a flat argument sequence and the \
+endpoint last, as G[a1, \[Ellipsis], aw, z]. The conversion preserves letter \
+order, explicit constants and the endpoint. The waveform uses the \
+two-argument native form with base point zero.", "Text"], 
+  Cell["SFPMToPolyLogTools accepts active and inactive native GPLs. Use \
+Inactive[GeneralizedPolyLog] when extracting a waveform to retain the GPL \
+words. Once the native kernel has simplified a word to Log or PolyLog, the \
+converter leaves that expression as it stands. SFPMFromPolyLogTools converts \
+G calls back, with an optional inactive native head. PolyLogTools may \
+simplify G calls when loaded.", "Text"], 
+  Cell[BoxData[RowBox[{RowBox[{"ClearAll", "[", 
+        RowBox[{"SFPMToPolyLogTools", ",", "SFPMFromPolyLogTools", ",", 
+          "SFPMPolyLogToolsProvider"}], "]"}], ";", 
+      RowBox[{StyleBox[RowBox[{"SFPMToPolyLogTools", "::", "unsupported"}], 
+         "MessageName"], "=", "\"A native GeneralizedPolyLog call remains. \
+This conversion handles only GeneralizedPolyLog[word, z] with a list of \
+letters and the default base point.\""}], ";", 
+      RowBox[{RowBox[{"SFPMToPolyLogTools", "[", 
+          RowBox[{"expr_", ",", RowBox[{"g_", ":", "PolyLogTools`G"}]}], 
+          "]"}], ":=", RowBox[{"Module", "[", 
+          RowBox[{RowBox[{"{", "converted", "}"}], ",", 
+            RowBox[{RowBox[{"converted", "=", RowBox[{"Replace", "[", 
+                  RowBox[{"expr", ",", RowBox[{"{", RowBox[{RowBox[
+                         {RowBox[{"HoldPattern", "[", RowBox[
+                          {"GeneralizedPolyLog", "[", RowBox[{"word_List", 
+                          ",", "z_"}], "]"}], "]"}], "\[RuleDelayed]", 
+                          RowBox[{"SFPMPolyLogToolsProvider", "[", RowBox[
+                          {"word", ",", "z", ",", "g"}], "]"}]}], ",", 
+                        RowBox[{RowBox[{"HoldPattern", "[", RowBox[
+                          {TemplateBox[{"GeneralizedPolyLog"}, 
+                          "InactiveHead", BaseStyle -> "Inactive", Tooltip -> 
+                          "Inactive[GeneralizedPolyLog]", SyntaxForm -> 
+                          "Symbol"], "[", RowBox[{"word_List", ",", "z_"}], 
+                          "]"}], "]"}], "\[RuleDelayed]", RowBox[
+                          {"SFPMPolyLogToolsProvider", "[", RowBox[{"word", 
+                          ",", "z", ",", "g"}], "]"}]}]}], "}"}], ",", 
+                    RowBox[{"{", RowBox[{"0", ",", "\[Infinity]"}], "}"}]}], 
+                  "]"}]}], ";", RowBox[{"If", "[", RowBox[
+                 {RowBox[{"!", RowBox[{"FreeQ", "[", RowBox[{"converted", 
+                        ",", "GeneralizedPolyLog", ",", RowBox[{"Heads", 
+                          "\[Rule]", "True"}]}], "]"}]}], ",", RowBox[
+                   {"Message", "[", StyleBox[RowBox[{"SFPMToPolyLogTools", 
+                       "::", "unsupported"}], "MessageName"], "]"}]}], "]"}], 
+              ";", "converted"}]}], "]"}]}], ";", 
+      RowBox[{RowBox[{"SFPMFromPolyLogTools", "[", 
+          RowBox[{"expr_", ",", RowBox[{"gpl_", ":", "GeneralizedPolyLog"}], 
+            ",", RowBox[{"g_", ":", "PolyLogTools`G"}]}], "]"}], ":=", 
+        RowBox[{"Replace", "[", RowBox[{"expr", ",", 
+            RowBox[{RowBox[{"HoldPattern", "[", RowBox[{"g", "[", 
+                  RowBox[{"letters___", ",", "z_"}], "]"}], "]"}], 
+              "\[RuleDelayed]", RowBox[{"gpl", "[", RowBox[
+                 {RowBox[{"{", "letters", "}"}], ",", "z"}], "]"}]}], ",", 
+            RowBox[{"{", RowBox[{"0", ",", "\[Infinity]"}], "}"}]}], "]"}]}], 
+      ";", RowBox[{RowBox[{"SFPMPolyLogToolsProvider", "[", 
+          RowBox[{RowBox[{"{", "}"}], ",", "z_", ",", 
+            RowBox[{"g_", ":", "PolyLogTools`G"}]}], "]"}], ":=", "1"}], ";", 
+      RowBox[{RowBox[{"SFPMPolyLogToolsProvider", "[", 
+          RowBox[{"word_List", ",", "z_", ",", RowBox[{"g_", ":", 
+              "PolyLogTools`G"}]}], "]"}], ":=", 
+        RowBox[{"g", "@@", RowBox[{"Append", "[", RowBox[{"word", ",", "z"}], 
+            "]"}]}]}], ";"}]], "Input"], 
+  Cell[CellGroupData[
+    {Cell[BoxData[RowBox[{RowBox[{"wordGPL", "=", 
+           RowBox[{TemplateBox[{"GeneralizedPolyLog"}, "InactiveHead", 
+              BaseStyle -> "Inactive", Tooltip -> 
+               "Inactive[GeneralizedPolyLog]", SyntaxForm -> "Symbol"], "[", 
+             RowBox[{RowBox[{"{", RowBox[{"0", ",", "\[Beta]", ",", 
+                   RowBox[{"-", "1"}]}], "}"}], ",", "\[Alpha]"}], "]"}]}], 
+         ";", RowBox[{"wordPLT", "=", RowBox[{"SFPMToPolyLogTools", "[", 
+             "wordGPL", "]"}]}]}]], "Input"], 
+     Cell[BoxData[RowBox[{"PolyLogTools`G", "[", 
+         RowBox[{"0", ",", "\[Beta]", ",", RowBox[{"-", "1"}], ",", 
+           "\[Alpha]"}], "]"}]], "Output"]}, Open]], 
+  Cell[CellGroupData[
+    {Cell[BoxData[RowBox[{RowBox[{"SFPMFromPolyLogTools", "[", 
+           RowBox[{"wordPLT", ",", RowBox[{"Inactive", "[", 
+               "GeneralizedPolyLog", "]"}]}], "]"}], "===", "wordGPL"}]], 
+      "Input"], Cell[BoxData["True"], "Output"]}, Open]], 
+  Cell["2  Convert an exact waveform block", "Section"], 
+  Cell["Load the 3PM data directly. As in the example notebook, x is the \
+velocity variable, t the rationalized retarded time and L = Log[4 G M/b]. \
+Keep \[Alpha] and \[Beta] symbolic to display the GPLs as in Appendix C.", 
+   "Text"], 
+  Cell[BoxData[RowBox[{RowBox[{"sfpmDataDirectory", "=", 
+        RowBox[{"FileNameJoin", "[", RowBox[{"{", RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{"$FrontEnd", "===", "Null"}], ",", 
+            RowBox[{"Directory", "[", "]"}], ",", 
+            RowBox[{"NotebookDirectory", "[", "]"}]}], "]"}], ",", "\"Results\""}], "}"}], "]"}]}], ";", 
+      RowBox[{RowBox[{RowBox[{"sfpmLoadWaveform", "[", "n_Integer", "]"}], 
+          "/;", RowBox[{"1", "\[LessEqual]", "n", "\[LessEqual]", "6"}]}], 
+        ":=", RowBox[{"Module", "[", RowBox[{RowBox[{"{", "file", "}"}], ",", 
+            RowBox[{RowBox[{"file", "=", RowBox[{"FileNameJoin", "[", 
+                  RowBox[{"{", RowBox[{"sfpmDataDirectory", ",", RowBox[
+                       {"\"Schwarzschild_l2_\"", "<>", RowBox[{"ToString", 
+                          "[", "n", "]"}], "<>", "\"PM_AlphaBeta.m\""}]}], 
+                    "}"}], "]"}]}], ";", RowBox[{"If", "[", RowBox[
+                 {RowBox[{"FileExistsQ", "[", "file", "]"}], ",", 
+                  RowBox[{"Get", "[", "file", "]"}], ",", RowBox[
+                   {RowBox[{"Print", "[", RowBox[
+                       {"\"Missing waveform file: \"", ",", "file"}], "]"}], 
+                    ";", RowBox[{"Abort", "[", "]"}]}]}], "]"}]}]}], "]"}]}], 
+      ";", RowBox[{"sfpmLoadWaveform", "[", "3", "]"}], ";"}]], "Input"], 
+  Cell[CellGroupData[
+    {Cell[BoxData[RowBox[{RowBox[{"block219GPL", "=", 
+           RowBox[{"SFPMBlock", "[", RowBox[{"3", ",", "2", ",", "19", ",", 
+               "\[Alpha]", ",", "\[Beta]", ",", RowBox[{"Inactive", "[", 
+                 "GeneralizedPolyLog", "]"}]}], "]"}]}], ";", 
+         RowBox[{"block219PLT", "=", RowBox[{"SFPMToPolyLogTools", "[", 
+             "block219GPL", "]"}]}]}]], "Input"], 
+     Cell[BoxData[RowBox[{RowBox[{RowBox[{"-", "\[ImaginaryI]"}], " ", 
+           "\[Pi]", " ", RowBox[{"PolyLogTools`G", "[", 
+             RowBox[{"1", ",", "\[Alpha]"}], "]"}]}], "+", 
+         RowBox[{"\[ImaginaryI]", " ", "\[Pi]", " ", 
+           RowBox[{"PolyLogTools`G", "[", RowBox[{"1", ",", "\[Beta]"}], 
+             "]"}]}], "-", RowBox[{"PolyLogTools`G", "[", 
+           RowBox[{RowBox[{"-", "1"}], ",", RowBox[{"-", "1"}], ",", "1"}], 
+           "]"}], "+", RowBox[{"PolyLogTools`G", "[", 
+           RowBox[{RowBox[{"-", "1"}], ",", "1", ",", "1"}], "]"}], "+", 
+         RowBox[{"PolyLogTools`G", "[", RowBox[{"0", ",", RowBox[{"-", "1"}], 
+             ",", "1"}], "]"}], "-", RowBox[{"PolyLogTools`G", "[", 
+           RowBox[{"1", ",", "0", ",", "\[Alpha]"}], "]"}], "+", 
+         RowBox[{"PolyLogTools`G", "[", RowBox[{"1", ",", "0", ",", 
+             "\[Beta]"}], "]"}]}]], "Output"]}, Open]], 
+  Cell["The structural check uses an inert placeholder for the target head so \
+that package simplifications cannot change the form of the expression during \
+the round trip.", "Text"], 
+  Cell[CellGroupData[
+    {Cell[BoxData[RowBox[{RowBox[{"SFPMFromPolyLogTools", "[", 
+           RowBox[{RowBox[{"SFPMToPolyLogTools", "[", RowBox[{"block219GPL", 
+                 ",", "SFPMInertG"}], "]"}], ",", RowBox[{"Inactive", "[", 
+               "GeneralizedPolyLog", "]"}], ",", "SFPMInertG"}], "]"}], 
+         "===", "block219GPL"}]], "Input"], Cell[BoxData["True"], "Output"]}, 
+    Open]], Cell["For a numerical check use the same point as in \
+ExtractWaveformExample.nb, with v = U = 3/5. SFPMAlpha and SFPMBeta compute \
+the two physical endpoint phases. Here we convert back and evaluate with \
+Mathematica's native GPLs.", "Text"], 
+  Cell[CellGroupData[
+    {Cell[BoxData[RowBox[{RowBox[{"x0", "=", FractionBox["1", "2"]}], ";", 
+         RowBox[{"t0", "=", "2"}], ";", RowBox[{"phasePoint", "=", 
+           RowBox[{"{", RowBox[{RowBox[{"\[Alpha]", "\[Rule]", RowBox[
+                  {"SFPMAlpha", "[", RowBox[{"x0", ",", "t0"}], "]"}]}], ",", 
+               RowBox[{"\[Beta]", "\[Rule]", RowBox[{"SFPMBeta", "[", 
+                   RowBox[{"x0", ",", "t0"}], "]"}]}]}], "}"}]}], ";", 
+         RowBox[{"block219NativeValue", "=", RowBox[{"N", "[", 
+             RowBox[{RowBox[{"Activate", "[", RowBox[{"block219GPL", "/.", 
+                   "\[VeryThinSpace]", "phasePoint"}], "]"}], ",", "40"}], 
+             "]"}]}], ";", RowBox[{"block219RoundTripValue", "=", 
+           RowBox[{"N", "[", RowBox[{RowBox[{RowBox[{"SFPMFromPolyLogTools", 
+                   "[", "block219PLT", "]"}], "/.", "\[VeryThinSpace]", 
+                 "phasePoint"}], ",", "40"}], "]"}]}], ";", 
+         RowBox[{"{", RowBox[{RowBox[{"N", "[", RowBox[
+                {"block219NativeValue", ",", "12"}], "]"}], ",", 
+             RowBox[{"TrueQ", "[", RowBox[{RowBox[{"Abs", "[", RowBox[
+                    {"block219NativeValue", "-", "block219RoundTripValue"}], 
+                   "]"}], "<", FractionBox["1", SuperscriptBox["10", 
+                   "30"]]}], "]"}]}], "}"}]}]], "Input"], 
+     Cell[BoxData[RowBox[{"{", RowBox[
+          {RowBox[
+            {"1.14094220222607513903505105993735779056`11.78510711341883", 
+             "+", RowBox[
+              {"2.38792822890775842217039602386724128033`12.105864738489844", 
+               " ", "\[ImaginaryI]"}]}], ",", "True"}], "}"}]], "Output"]}, 
+    Open]], Cell["3  Convert a full mode or extract it directly", "Section"], 
+  Cell["The following cells assemble W^(3)_(22) in two ways. \
+SFPMWaveformWAlphaBeta keeps the endpoints explicit, as in the main notebook. \
+SFPMWaveformW substitutes their physical expressions in x and t. The same \
+final provider argument works for other PM orders and modes.", "Text"], 
+  Cell[CellGroupData[
+    {Cell[BoxData[RowBox[{RowBox[{"W32GPL", "=", 
+           RowBox[{"SFPMWaveformWAlphaBeta", "[", RowBox[{"3", ",", "2", ",", 
+               "x", ",", "t", ",", "L", ",", "\[Alpha]", ",", "\[Beta]", ",", 
+               RowBox[{"Inactive", "[", "GeneralizedPolyLog", "]"}]}], 
+             "]"}]}], ";", RowBox[{"W32PLT", "=", 
+           RowBox[{"SFPMToPolyLogTools", "[", "W32GPL", "]"}]}], ";", 
+         RowBox[{"W32PLTDirect", "=", RowBox[{"SFPMWaveformWAlphaBeta", "[", 
+             RowBox[{"3", ",", "2", ",", "x", ",", "t", ",", "L", ",", 
+               "\[Alpha]", ",", "\[Beta]", ",", "SFPMPolyLogToolsProvider"}], 
+             "]"}]}], ";", RowBox[{"{", RowBox[{RowBox[{"FreeQ", "[", RowBox[
+                {"W32PLT", ",", "GeneralizedPolyLog", ",", RowBox[{"Heads", 
+                   "\[Rule]", "True"}]}], "]"}], ",", 
+             RowBox[{"W32PLT", "===", "W32PLTDirect"}]}], "}"}]}]], "Input"], 
+     Cell[BoxData[RowBox[{"{", RowBox[{"True", ",", "True"}], "}"}]], 
+      "Output"]}, Open]], 
+  Cell["The same conversion works after the PN-regular transformation.", 
+   "Text"], Cell[CellGroupData[
+    {Cell[BoxData[RowBox[{RowBox[{"Get", "[", RowBox[{"FileNameJoin", "[", 
+             RowBox[{"{", RowBox[{"sfpmDataDirectory", ",", 
+                 "\"Schwarzschild_l2_PNRegularTransformation.m\""}], "}"}], 
+             "]"}], "]"}], ";", RowBox[{"W32RegularGPL", "=", 
+           RowBox[{"SFPMRegularWaveformW", "[", RowBox[{"3", ",", "2", ",", 
+               "x", ",", "t", ",", "L", ",", RowBox[{"Inactive", "[", 
+                 "GeneralizedPolyLog", "]"}]}], "]"}]}], ";", 
+         RowBox[{"W32RegularPLT", "=", RowBox[{"SFPMToPolyLogTools", "[", 
+             "W32RegularGPL", "]"}]}], ";", RowBox[{"FreeQ", "[", 
+           RowBox[{"W32RegularPLT", ",", "GeneralizedPolyLog", ",", 
+             RowBox[{"Heads", "\[Rule]", "True"}]}], "]"}]}]], "Input"], 
+     Cell[BoxData["True"], "Output"]}, Open]], Cell["The remainder reader \
+returns one coefficient per PM order. This example converts the first two \
+coefficients of the m = 2 factorized remainder at the sample point in Section \
+7 of ExtractWaveformExample.nb.", "Text"], 
+  Cell[CellGroupData[
+    {Cell[BoxData[RowBox[{RowBox[{"Block", "[", 
+           RowBox[{RowBox[{"{", RowBox[{"$ContextPath", "=", 
+                 "$ContextPath"}], "}"}], ",", RowBox[{"Get", "[", RowBox[
+                {"FileNameJoin", "[", RowBox[{"{", RowBox[
+                    {"sfpmDataDirectory", ",", 
+                     "\"Schwarzschild_l2_6PM_AnalyticRemainder.m\""}], "}"}], 
+                 "]"}], "]"}]}], "]"}], ";", RowBox[{"tTilde0", "=", 
+           FractionBox["3", "2"]}], ";", RowBox[{"L0", "=", 
+           RowBox[{"Log", "[", FractionBox["1", "10"], "]"}]}], ";", 
+         RowBox[{"remainder12GPL", "=", RowBox[
+            {"PM6V3Remainder`PM6V3RawRemainderCoefficients", "[", 
+             RowBox[{"2", ",", "2", ",", "x0", ",", "tTilde0", ",", "L0", 
+               ",", RowBox[{"Inactive", "[", "GeneralizedPolyLog", "]"}]}], 
+             "]"}]}], ";", RowBox[{"remainder12PLT", "=", 
+           RowBox[{"SFPMToPolyLogTools", "[", "remainder12GPL", "]"}]}], ";", 
+         RowBox[{"{", RowBox[{RowBox[{"Length", "[", "remainder12PLT", "]"}], 
+             ",", RowBox[{"FreeQ", "[", RowBox[{"remainder12PLT", ",", 
+                 "GeneralizedPolyLog", ",", RowBox[{"Heads", "\[Rule]", 
+                   "True"}]}], "]"}]}], "}"}]}]], "Input"], 
+     Cell[BoxData[RowBox[{"{", RowBox[{"2", ",", "True"}], "}"}]], 
+      "Output"]}, Open]], 
+  Cell["4  Optional check with PolyLogTools and GiNaC", "Section"], 
+  Cell["If PolyLogTools and its dependencies are installed, load the package \
+below. See the installation instructions at https://gitlab.com/pltteam/plt. \
+The examples use qualified package names, such as PolyLogTools`G. The \
+numerical example also requires ginsh from GiNaC on the system PATH.", 
+   "Text"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{"If", "[", RowBox[{RowBox[{RowBox[{"FindFile", "[", 
+              "\"PolyLogTools`\"", "]"}], "===", "$Failed"}], ",", 
+          RowBox[{"Print", "[", "\"To run this example, first put your \
+PolyLogTools directory on $Path.\"", "]"}], ",", 
+          RowBox[{"Block", "[", RowBox[{RowBox[{"{", RowBox[{"$ContextPath", 
+                  "=", "$ContextPath"}], "}"}], ",", RowBox[{"Needs", "[", 
+                "\"PolyLogTools`\"", "]"}]}], "]"}]}], "]"}], ";"}]], 
+   "Input"], Cell["Ginsh evaluates the converted 3PM block at the same \
+physical endpoint phases. The comparison with the native result returns True \
+at the tolerance shown. Compare the values if the package simplifies fixed \
+periods or applies shuffle identities.", "Text"], 
+  Cell[BoxData[RowBox[{"If", "[", 
+      RowBox[{RowBox[{"MemberQ", "[", RowBox[{"$Packages", ",", 
+            "\"PolyLogTools`\""}], "]"}], ",", 
+        RowBox[{RowBox[{"block219GiNaC", "=", RowBox[{"Block", "[", 
+              RowBox[{RowBox[{"{", RowBox[{"$ContextPath", "=", RowBox[
+                     {"Prepend", "[", RowBox[{"$ContextPath", ",", 
+                        "\"PolyLogTools`\""}], "]"}]}], "}"}], ",", 
+                RowBox[{"PolyLogTools`Ginsh", "[", RowBox[{RowBox[
+                     {"SFPMToPolyLogTools", "[", "block219GPL", "]"}], ",", 
+                    "phasePoint", ",", RowBox[{"PrecisionGoal", "\[Rule]", 
+                      "35"}]}], "]"}]}], "]"}]}], ";", 
+          RowBox[{RowBox[{"NumericQ", "[", "block219GiNaC", "]"}], "&&", 
+            RowBox[{"TrueQ", "[", RowBox[{RowBox[{"Abs", "[", RowBox[
+                   {"block219GiNaC", "-", "block219NativeValue"}], "]"}], 
+                "<", FractionBox["1", SuperscriptBox["10", "25"]]}], 
+              "]"}]}]}]}], "]"}]], "Input"]}, 
+ WindowTitle -> "Schwarzschild waveform in PolyLogTools notation", 
+ WindowSize -> {940, 780}, StyleDefinitions -> "Default.nb"]

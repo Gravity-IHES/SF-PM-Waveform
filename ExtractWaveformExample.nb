@@ -1,0 +1,1132 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Schwarzschild scattering waveform", "Title",ExpressionUUID->"89e4dc11-825b-433f-8228-a04dab2b363c"],
+
+Cell["\<\
+Extracting exact PM modes, PN-regular expressions, and the factorized \
+remainder\
+\>", "Subtitle",ExpressionUUID->"99070d59-ed55-4d70-824e-cfaf6cd456c2"],
+
+Cell["\<\
+Requires Mathematica 15 or later. Keep the Results folder next to this notebook. Evaluate the sections in order. The factorized remainder \
+reader is loaded in Section 7.\
+\>", "Text",ExpressionUUID->"754da8a0-ee18-499f-88f0-60d3c5241c9c"],
+
+Cell[CellGroupData[{
+
+Cell["1  Load the data", "Section",ExpressionUUID->"2ef2fd5d-78a4-42ed-a23e-6ecdd974b733"],
+
+Cell["\<\
+Each PM file contains the three quadrupole modes and their GPL blocks. The \
+transformation file supplies the PN-regular rules for all six orders.\
+\>", "Text",ExpressionUUID->"668875ea-098c-48df-8479-977c55298648"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{"$VersionNumber", "<", "15"}], ",", 
+    RowBox[{
+     RowBox[{
+     "Print", "[", "\"\<This notebook requires Mathematica 15 or later.\>\"", 
+      "]"}], ";", 
+     RowBox[{"Abort", "[", "]"}]}]}], "]"}], ";", 
+  RowBox[{"dataDirectory", "=", 
+   RowBox[{"FileNameJoin", "[", RowBox[{"{", RowBox[{RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{"$FrontEnd", "===", "Null"}], ",", 
+     RowBox[{"Directory", "[", "]"}], ",", 
+     RowBox[{"NotebookDirectory", "[", "]"}]}], "]"}], ",", "\"Results\""}], "}"}], "]"}]}], ";", 
+  RowBox[{
+   RowBox[{"waveformFile", "[", "n_Integer", "]"}], ":=", 
+   RowBox[{"FileNameJoin", "[", 
+    RowBox[{"{", 
+     RowBox[{"dataDirectory", ",", 
+      RowBox[{"\"\<Schwarzschild_l2_\>\"", "<>", 
+       RowBox[{"ToString", "[", "n", "]"}], 
+       "<>", "\"\<PM_AlphaBeta.m\>\""}]}], "}"}], "]"}]}], ";", 
+  RowBox[{"transformationFile", "=", 
+   RowBox[{"FileNameJoin", "[", 
+    RowBox[{"{", 
+     RowBox[{
+     "dataDirectory", 
+      ",", "\"\<Schwarzschild_l2_PNRegularTransformation.m\>\""}], "}"}], 
+    "]"}]}], ";", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"loadWaveform", "[", "n_Integer", "]"}], "/;", 
+    RowBox[{"1", "\[LessEqual]", "n", "\[LessEqual]", "6"}]}], ":=", 
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{"ListQ", "[", 
+      RowBox[{"SFPMCoefficientRows", "[", "n", "]"}], "]"}], ",", "Null", ",", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"FileExistsQ", "[", 
+        RowBox[{"waveformFile", "[", "n", "]"}], "]"}], ",", 
+       RowBox[{"Get", "[", 
+        RowBox[{"waveformFile", "[", "n", "]"}], "]"}], ",", 
+       RowBox[{
+        RowBox[{"Print", "[", 
+         RowBox[{"\"\<Missing ancillary file: \>\"", ",", 
+          RowBox[{"waveformFile", "[", "n", "]"}]}], "]"}], ";", 
+        RowBox[{"Abort", "[", "]"}]}]}], "]"}]}], "]"}]}], ";", 
+  RowBox[{"loadWaveform", "[", "1", "]"}], ";", 
+  RowBox[{"loadWaveform", "[", "3", "]"}], ";", 
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{"FileExistsQ", "[", "transformationFile", "]"}], ",", 
+    RowBox[{"Get", "[", "transformationFile", "]"}], ",", 
+    RowBox[{
+     RowBox[{"Print", "[", 
+      RowBox[{"\"\<Missing ancillary file: \>\"", ",", "transformationFile"}],
+       "]"}], ";", 
+     RowBox[{"Abort", "[", "]"}]}]}], "]"}], ";"}]], "Input",
+ CellLabel->"In[1]:=",ExpressionUUID->"109640a8-29b0-481c-a0e5-92220a13aef1"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Table", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"n", ",", 
+     RowBox[{"Length", "[", 
+      RowBox[{"SFPMBlockData", "[", "n", "]"}], "]"}], ",", 
+     RowBox[{"Length", "[", 
+      RowBox[{"SFPMCoefficientRows", "[", "n", "]"}], "]"}]}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"n", ",", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", "3"}], "}"}]}], "}"}]}], "]"}]], "Input",
+ CellLabel->"In[2]:=",ExpressionUUID->"c85eb439-cbeb-4a95-b7aa-5c3878da9851"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"1", ",", "4", ",", "15"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"3", ",", "34", ",", "243"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{4.005286027979467*^9, 4.0057076827493563`*^9},
+ CellLabel->"Out[2]=",ExpressionUUID->"a2c8dfee-4c50-4a96-aef3-a024989cc69d"]
+}, Open  ]],
+
+Cell["\<\
+The columns are the PM order, the number of nonconstant function blocks, and \
+the number of coefficient rows summed over the three modes.\
+\>", "Text",ExpressionUUID->"d757636f-8e17-4b3b-8596-5b1d749e5afd"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["2  Kinematics and normalization", "Section",ExpressionUUID->"b0464468-350f-4e47-93f4-6d0062956f21"],
+
+Cell["\<\
+The integers n and m label the PM order and the quadrupole mode. Here n runs \
+from 1 to 6, the multipole degree is two, and m is 0, 1 or 2. The paper uses \
+v for the incoming speed, b for the impact parameter, u for retarded time, M \
+for the primary mass and \[Mu] for the lighter mass.\
+\>", "Text",ExpressionUUID->"d37aaa66-7110-43c1-b6ea-c123673f60bf"],
+
+Cell[BoxData[
+ FormBox[
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"U", "\[LongEqual]", 
+     FractionBox[
+      RowBox[{"u", " ", "v"}], "b"]}], ",", 
+    RowBox[{"x", "\[LongEqual]", 
+     SqrtBox[
+      FractionBox[
+       RowBox[{"1", "-", "v"}], 
+       RowBox[{"v", "+", "1"}]]]}], ",", 
+    RowBox[{"t", "\[LongEqual]", 
+     FractionBox[
+      RowBox[{
+       SqrtBox[
+        RowBox[{
+         SuperscriptBox["U", "2"], "-", 
+         SuperscriptBox["v", "2"], "+", "1"}]], "+", "U"}], 
+      SqrtBox[
+       RowBox[{"1", "-", 
+        SuperscriptBox["v", "2"]}]]]}]}], "}"}], 
+  TraditionalForm]], "DisplayFormula",ExpressionUUID->"8e44b245-8765-4b5c-\
+bd42-35488208eea8"],
+
+Cell["\<\
+U is the scaled retarded time and t is the rationalized observer variable. \
+The physical domain is 0 < x < 1 and t > 0. The remaining variables are\
+\>", "Text",ExpressionUUID->"40c70fe7-31a5-4b6b-9917-9a0863314c3e"],
+
+Cell[BoxData[
+ FormBox[
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"k", "\[LongEqual]", 
+     RowBox[{"1", "-", 
+      SuperscriptBox["x", "2"]}]}], ",", 
+    RowBox[{"\[Gamma]", "\[LongEqual]", 
+     FractionBox[
+      RowBox[{
+       SuperscriptBox["x", "2"], "+", "1"}], 
+      RowBox[{"2", " ", "x"}]]}], ",", 
+    RowBox[{"\[GothicG]", "\[LongEqual]", 
+     FractionBox[
+      RowBox[{"GNewton", " ", "M"}], 
+      RowBox[{"b", " ", 
+       SuperscriptBox["v", "2"]}]]}], ",", 
+    RowBox[{"L", "\[LongEqual]", 
+     RowBox[{"log", "(", 
+      FractionBox[
+       RowBox[{"4", " ", "GNewton", " ", "M"}], "b"], ")"}]}]}], "}"}], 
+  TraditionalForm]], "DisplayFormula",ExpressionUUID->"2ef03bec-3542-40f8-\
+b461-958e6e1110cb"],
+
+Cell["\<\
+GNewton denotes Newton\[CloseCurlyQuote]s constant in the notebook notation. \
+For the mode normalization in the paper, the dimensionless coefficient W is \
+converted to H by\
+\>", "Text",ExpressionUUID->"523af0a8-a404-46f2-8e01-7ed3091ec635"],
+
+Cell[BoxData[
+ FormBox[
+  RowBox[{
+   RowBox[{
+    SubscriptBox["H", 
+     RowBox[{"2", ",", "m"}]], "(", "n", ")"}], "\[LongEqual]", 
+   RowBox[{"-", 
+    FractionBox[
+     RowBox[{"4", " ", "\[Pi]", " ", 
+      RowBox[{
+       SubscriptBox["W", 
+        RowBox[{"2", ",", "m"}]], "(", "n", ")"}]}], 
+     RowBox[{"3", " ", 
+      SuperscriptBox["\[Gamma]", 
+       RowBox[{
+        RowBox[{"2", " ", "n"}], "+", "3"}]]}]]}]}], 
+  TraditionalForm]], "DisplayFormula",ExpressionUUID->"2137b816-b762-4cc8-\
+a873-66765faf34df"],
+
+Cell["\<\
+The contribution of order n to the strain is H multiplied by the PM factor \
+\[GothicG]^n, the equatorial spin-weighted harmonic, and GNewton \[Mu]/rObs. \
+The functions SFPMWaveformW and SFPMWaveformH return W and H, respectively.\
+\>", "Text",ExpressionUUID->"f90ece9c-91c9-460d-8bb5-b4503c39764a"],
+
+Cell[CellGroupData[{
+
+Cell["GPL and HPL notation", "Subsection",ExpressionUUID->"5bdb40db-ce1b-4aa0-8fce-5c43328bb974"],
+
+Cell[BoxData[
+ FormBox[
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"\[Alpha]", "\[LongEqual]", 
+     FractionBox[
+      RowBox[{"t", "-", 
+       RowBox[{"\[ImaginaryI]", " ", "x"}]}], 
+      RowBox[{"t", "+", 
+       RowBox[{"\[ImaginaryI]", " ", "x"}]}]]}], ",", 
+    RowBox[{"\[Beta]", "\[LongEqual]", 
+     FractionBox[
+      RowBox[{
+       RowBox[{"t", " ", "x"}], "-", "\[ImaginaryI]"}], 
+      RowBox[{
+       RowBox[{"t", " ", "x"}], "+", "\[ImaginaryI]"}]]}]}], "}"}], 
+  TraditionalForm]], "DisplayFormula",ExpressionUUID->"0b4147de-fbeb-4d56-\
+b508-dd385d3d8bfd"],
+
+Cell["\<\
+Mathematica 15 uses GeneralizedPolyLog[{a1,\[Ellipsis],aw}, z] for the \
+Goncharov polylogarithm G(a1,\[Ellipsis],aw;z), of weight w, with integration \
+kernel dz/(z\[Minus]a). The empty word gives 1 and the one-letter word {0} \
+gives Log[z]. The fiber functions \[ScriptCapitalG] use z = \[Alpha] and \
+letters {0, 1, \[Minus]1, \[Beta], \[Minus]\[Beta]}. The base functions \
+\[ScriptCapitalH] use z = \[Beta] and letters {0, 1, \[Minus]1}, so they are \
+ordinary HPLs in the GPL sign convention.\
+\>", "Text",ExpressionUUID->"6963949a-ae71-439b-b5b4-02b8ee9afea4"],
+
+Cell["\<\
+Both physical phases lie on the lower unit semicircle. The formulas use \
+radial continuation at their moving endpoints and include the fixed boundary \
+periods. The extraction functions use GeneralizedPolyLog by default. Pass \
+Inactive[GeneralizedPolyLog] as the last argument to preserve the original \
+GPL words during display, then use Activate to evaluate them.\
+\>", "Text",ExpressionUUID->"aa9490bd-ba3a-4f21-b015-14d7b6722994"]
+}, Open  ]]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["3  Extract a block, its coefficient, and a mode", "Section",ExpressionUUID->"a7da06db-370f-47bd-a757-b6bff872c7f7"],
+
+Cell["\<\
+In Appendix C the index pair {w,j} labels the weight w and the one-based \
+block number j. The weight-zero block is 1. For example, the block {1,2} at \
+3PM is \[ScriptL]2 = Log[x^2]. Keep \[Alpha], \[Beta] symbolic to display the \
+GPLs in the paper\[CloseCurlyQuote]s notation.\
+\>", "Text",ExpressionUUID->"0f9a2633-6281-43c8-9387-45d45fa4396b"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"logBlock", "=", 
+  RowBox[{"SFPMBlock", "[", 
+   RowBox[{"3", ",", "1", ",", "2", ",", "\[Alpha]", ",", "\[Beta]"}], 
+   "]"}]}]], "Input",
+ CellLabel->"In[3]:=",ExpressionUUID->"88f6ecee-ff40-4d70-876a-bfee71ed12e4"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"Log", "[", 
+   RowBox[{"1", "-", "\[Alpha]"}], "]"}], "-", 
+  RowBox[{"Log", "[", 
+   RowBox[{"1", "+", "\[Alpha]"}], "]"}], "-", 
+  RowBox[{"Log", "[", 
+   RowBox[{"1", "-", "\[Beta]"}], "]"}], "+", 
+  RowBox[{"Log", "[", 
+   RowBox[{"1", "+", "\[Beta]"}], "]"}]}]], "Output",
+ CellChangeTimes->{4.0052860322204313`*^9, 4.005707682760992*^9},
+ CellLabel->"Out[3]=",ExpressionUUID->"90d6caa3-c52d-4d77-8ca1-ab7a5df6dd31"]
+}, Open  ]],
+
+Cell["\<\
+The 3PM block {2,19} illustrates the two arguments and the explicit branch \
+phase. Inactive keeps the GPL words visible. Activating the expression lets \
+Mathematica simplify the fixed periods and express this small block in logs \
+and dilogarithms.\
+\>", "Text",ExpressionUUID->"56a1081a-bc2a-4c15-8d98-8094e4331a89"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"block219GPL", "=", 
+  RowBox[{"SFPMBlock", "[", 
+   RowBox[{"3", ",", "2", ",", "19", ",", "\[Alpha]", ",", "\[Beta]", ",", 
+    RowBox[{"Inactive", "[", "GeneralizedPolyLog", "]"}]}], "]"}]}]], "Input",\
+
+ CellLabel->"In[4]:=",ExpressionUUID->"0ae0296c-c77e-49b6-8486-8b96bfee381a"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"-", "\[ImaginaryI]"}], " ", "\[Pi]", " ", 
+   RowBox[{
+    TemplateBox[{"GeneralizedPolyLog"},
+     "InactiveHead",
+     BaseStyle->"Inactive",
+     SyntaxForm->"Symbol",
+     Tooltip->"Inactive[GeneralizedPolyLog]"], "[", 
+    RowBox[{
+     RowBox[{"{", "1", "}"}], ",", "\[Alpha]"}], "]"}]}], "+", 
+  RowBox[{"\[ImaginaryI]", " ", "\[Pi]", " ", 
+   RowBox[{
+    TemplateBox[{"GeneralizedPolyLog"},
+     "InactiveHead",
+     BaseStyle->"Inactive",
+     SyntaxForm->"Symbol",
+     Tooltip->"Inactive[GeneralizedPolyLog]"], "[", 
+    RowBox[{
+     RowBox[{"{", "1", "}"}], ",", "\[Beta]"}], "]"}]}], "-", 
+  RowBox[{
+   TemplateBox[{"GeneralizedPolyLog"},
+    "InactiveHead",
+    BaseStyle->"Inactive",
+    SyntaxForm->"Symbol",
+    Tooltip->"Inactive[GeneralizedPolyLog]"], "[", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"-", "1"}], ",", 
+      RowBox[{"-", "1"}]}], "}"}], ",", "1"}], "]"}], "+", 
+  RowBox[{
+   TemplateBox[{"GeneralizedPolyLog"},
+    "InactiveHead",
+    BaseStyle->"Inactive",
+    SyntaxForm->"Symbol",
+    Tooltip->"Inactive[GeneralizedPolyLog]"], "[", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", "1"}], "]"}], "+", 
+  RowBox[{
+   TemplateBox[{"GeneralizedPolyLog"},
+    "InactiveHead",
+    BaseStyle->"Inactive",
+    SyntaxForm->"Symbol",
+    Tooltip->"Inactive[GeneralizedPolyLog]"], "[", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{"0", ",", 
+      RowBox[{"-", "1"}]}], "}"}], ",", "1"}], "]"}], "-", 
+  RowBox[{
+   TemplateBox[{"GeneralizedPolyLog"},
+    "InactiveHead",
+    BaseStyle->"Inactive",
+    SyntaxForm->"Symbol",
+    Tooltip->"Inactive[GeneralizedPolyLog]"], "[", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{"1", ",", "0"}], "}"}], ",", "\[Alpha]"}], "]"}], "+", 
+  RowBox[{
+   TemplateBox[{"GeneralizedPolyLog"},
+    "InactiveHead",
+    BaseStyle->"Inactive",
+    SyntaxForm->"Symbol",
+    Tooltip->"Inactive[GeneralizedPolyLog]"], "[", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{"1", ",", "0"}], "}"}], ",", "\[Beta]"}], "]"}]}]], "Output",
+ CellChangeTimes->{4.00528603236454*^9, 4.005707682763337*^9},
+ CellLabel->"Out[4]=",ExpressionUUID->"7124bb47-f0a6-4dd8-88bd-7a086104a95e"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"block219", "=", 
+  RowBox[{"Expand", "[", 
+   RowBox[{"Activate", "[", "block219GPL", "]"}], "]"}]}]], "Input",
+ CellLabel->"In[5]:=",ExpressionUUID->"4753042c-b469-4ae5-abfb-8b5bd81253e9"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"-", "\[ImaginaryI]"}], " ", "\[Pi]", " ", 
+   RowBox[{"Log", "[", 
+    RowBox[{"1", "-", "\[Alpha]"}], "]"}]}], "-", 
+  RowBox[{
+   RowBox[{"Log", "[", 
+    RowBox[{"1", "-", "\[Alpha]"}], "]"}], " ", 
+   RowBox[{"Log", "[", "\[Alpha]", "]"}]}], "+", 
+  RowBox[{"\[ImaginaryI]", " ", "\[Pi]", " ", 
+   RowBox[{"Log", "[", 
+    RowBox[{"1", "-", "\[Beta]"}], "]"}]}], "+", 
+  RowBox[{
+   RowBox[{"Log", "[", 
+    RowBox[{"1", "-", "\[Beta]"}], "]"}], " ", 
+   RowBox[{"Log", "[", "\[Beta]", "]"}]}], "-", 
+  RowBox[{"PolyLog", "[", 
+   RowBox[{"2", ",", "\[Alpha]"}], "]"}], "+", 
+  RowBox[{"PolyLog", "[", 
+   RowBox[{"2", ",", "\[Beta]"}], "]"}]}]], "Output",
+ CellChangeTimes->{4.005286032381884*^9, 4.005707682779251*^9},
+ CellLabel->"Out[5]=",ExpressionUUID->"22ae7b4a-2789-4cc2-8a74-877bbbf49d55"]
+}, Open  ]],
+
+Cell["\<\
+To extract its coefficient for m = 2, select all rows carrying the same mode, \
+weight and block index. Sum their rational prefactors with their explicit \
+periods and powers of L. The variable prefactor219 stores the exact result; \
+Short limits the displayed output.\
+\>", "Text",ExpressionUUID->"b7668057-39f4-47da-afb1-4697f18cc9c3"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"selectedRows", "=", 
+   RowBox[{"Select", "[", 
+    RowBox[{
+     RowBox[{"SFPMCoefficientRows", "[", "3", "]"}], ",", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Take", "[", 
+        RowBox[{"#1", ",", "3"}], "]"}], "===", 
+       RowBox[{"{", 
+        RowBox[{"2", ",", "2", ",", "19"}], "}"}]}], "&"}]}], "]"}]}], ";", 
+  RowBox[{"prefactor219", "=", 
+   RowBox[{"Total", "[", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"SFPMRowValue", "[", 
+         RowBox[{"#1", ",", "x", ",", "t"}], "]"}], " ", 
+        RowBox[{"SFPMRowPeriods", "[", 
+         RowBox[{"#1", ",", "L"}], "]"}]}], "&"}], ")"}], "/@", 
+     "selectedRows"}], "]"}]}], ";"}]], "Input",
+ CellLabel->"In[6]:=",ExpressionUUID->"ef5a0413-369a-44a8-a32f-14e78b25a3e7"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"Length", "[", "selectedRows", "]"}], ",", 
+    TagBox["prefactor219",
+     Short[#, 3]& ]}], "}"}], "//", "Simplify"}]], "Input",
+ CellChangeTimes->{{4.0052860342747717`*^9, 4.005286035112208*^9}},
+ CellLabel->"In[7]:=",ExpressionUUID->"5fdabdd3-cdac-4ef2-ac84-310ee4b40727"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"1", ",", 
+   RowBox[{"-", 
+    RowBox[{
+     FractionBox["1", 
+      RowBox[{"1146880", " ", 
+       SuperscriptBox["t", "2"], " ", 
+       SuperscriptBox["x", "10"]}]], 
+     RowBox[{"9", " ", "\[ImaginaryI]", " ", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"-", "1"}], "+", "x"}], ")"}], " ", 
+      RowBox[{"(", 
+       RowBox[{"1", "+", "x"}], ")"}], " ", 
+      SuperscriptBox[
+       RowBox[{"(", 
+        RowBox[{"1", "+", 
+         SuperscriptBox["x", "2"]}], ")"}], "3"], " ", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"315", " ", 
+         SuperscriptBox["x", "2"], " ", 
+         SuperscriptBox[
+          RowBox[{"(", 
+           RowBox[{"5", "+", 
+            RowBox[{"6", " ", 
+             SuperscriptBox["x", "2"]}], "+", 
+            RowBox[{"5", " ", 
+             SuperscriptBox["x", "4"]}]}], ")"}], "2"]}], "+", 
+        RowBox[{"315", " ", 
+         SuperscriptBox["t", "4"], " ", 
+         SuperscriptBox["x", "2"], " ", 
+         SuperscriptBox[
+          RowBox[{"(", 
+           RowBox[{"5", "+", 
+            RowBox[{"6", " ", 
+             SuperscriptBox["x", "2"]}], "+", 
+            RowBox[{"5", " ", 
+             SuperscriptBox["x", "4"]}]}], ")"}], "2"]}], "+", 
+        RowBox[{"35", " ", "\[ImaginaryI]", " ", "t", " ", "x", " ", 
+         RowBox[{"(", 
+          RowBox[{"445", "-", 
+           RowBox[{"1351", " ", 
+            SuperscriptBox["x", "2"]}], "-", 
+           RowBox[{"3702", " ", 
+            SuperscriptBox["x", "4"]}], "-", 
+           RowBox[{"3702", " ", 
+            SuperscriptBox["x", "6"]}], "-", 
+           RowBox[{"1351", " ", 
+            SuperscriptBox["x", "8"]}], "+", 
+           RowBox[{"445", " ", 
+            SuperscriptBox["x", "10"]}]}], ")"}]}], "-", 
+        RowBox[{"35", " ", "\[ImaginaryI]", " ", 
+         SuperscriptBox["t", "3"], " ", "x", " ", 
+         RowBox[{"(", 
+          RowBox[{"445", "-", 
+           RowBox[{"1351", " ", 
+            SuperscriptBox["x", "2"]}], "-", 
+           RowBox[{"3702", " ", 
+            SuperscriptBox["x", "4"]}], "-", 
+           RowBox[{"3702", " ", 
+            SuperscriptBox["x", "6"]}], "-", 
+           RowBox[{"1351", " ", 
+            SuperscriptBox["x", "8"]}], "+", 
+           RowBox[{"445", " ", 
+            SuperscriptBox["x", "10"]}]}], ")"}]}], "+", 
+        RowBox[{"2", " ", 
+         SuperscriptBox["t", "2"], " ", 
+         RowBox[{"(", 
+          RowBox[{"3540", "+", 
+           RowBox[{"10283", " ", 
+            SuperscriptBox["x", "2"]}], "-", 
+           RowBox[{"64032", " ", 
+            SuperscriptBox["x", "4"]}], "-", 
+           RowBox[{"141502", " ", 
+            SuperscriptBox["x", "6"]}], "-", 
+           RowBox[{"64032", " ", 
+            SuperscriptBox["x", "8"]}], "+", 
+           RowBox[{"10283", " ", 
+            SuperscriptBox["x", "10"]}], "+", 
+           RowBox[{"3540", " ", 
+            SuperscriptBox["x", "12"]}]}], ")"}]}]}], ")"}]}]}]}]}], 
+  "}"}]], "Output",
+ CellChangeTimes->{{4.0052860324136353`*^9, 4.005286035361464*^9}, 
+   4.005707682837879*^9},
+ CellLabel->"Out[7]=",ExpressionUUID->"0d9828ca-e7f0-4ff9-9687-910731b2d286"]
+}, Open  ]],
+
+Cell["\<\
+To keep individual summands, use SFPMWaveformTermsAlphaBeta. Taking the total \
+gives the complete exact W coefficient for the selected mode. This example \
+keeps the GPL words and arguments explicit by using the inactive native head.\
+\
+\>", "Text",ExpressionUUID->"cceba1d3-d072-4718-bb6e-f1976b24e23c"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"terms32", "=", 
+   RowBox[{"SFPMWaveformTermsAlphaBeta", "[", 
+    RowBox[{
+    "3", ",", "2", ",", "x", ",", "t", ",", "L", ",", "\[Alpha]", ",", 
+     "\[Beta]", ",", 
+     RowBox[{"Inactive", "[", "GeneralizedPolyLog", "]"}]}], "]"}]}], ";", 
+  RowBox[{"W32", "=", 
+   RowBox[{"Total", "[", "terms32", "]"}]}], ";", 
+  RowBox[{"H32", "=", 
+   RowBox[{
+    RowBox[{"SFPMHNormalization", "[", 
+     RowBox[{"3", ",", "x"}], "]"}], " ", "W32"}]}], ";"}]], "Input",
+ CellLabel->"In[8]:=",ExpressionUUID->"3ed81960-a759-470b-bb79-4263c57b9db2"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Length", "[", "terms32", "]"}]], "Input",
+ CellChangeTimes->{4.005286039537624*^9},
+ CellLabel->"In[9]:=",ExpressionUUID->"881ea3b8-74c6-45f4-90ef-109e01d8637f"],
+
+Cell[BoxData["81"], "Output",
+ CellChangeTimes->{4.005286032540132*^9, 4.005707682941852*^9},
+ CellLabel->"Out[9]=",ExpressionUUID->"19de17ec-7060-49c1-9abe-5db01b8ef0aa"]
+}, Open  ]],
+
+Cell["\<\
+To insert the physical phase arguments in one step, use \
+SFPMWaveformW[3,2,x,t,L] or SFPMWaveformH[3,2,x,t,L]. Both assemble the same \
+data. The variables W32 and H32 above contain the full expressions.\
+\>", "Text",ExpressionUUID->"fce02e63-f02a-4b40-a0a1-cd6a709c62a6"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["4  Apply the PN-regular transformation", "Section",ExpressionUUID->"95c60b7d-3af9-4361-b8ce-6873e3dc805c"],
+
+Cell["\<\
+Put s = x\[Minus]1. For a block B, p is the largest pole order of its \
+rational prefactors across the three modes and the explicit constant sectors. \
+Bq is its Taylor coefficient of s^q at fixed t, keeping Log[k] formal. The \
+regular block is the divided difference after subtracting the first p Taylor \
+coefficients.\
+\>", "Text",ExpressionUUID->"8f5b317c-cb5e-4a4e-a811-68149b97633a"],
+
+Cell[BoxData[
+ FormBox[
+  RowBox[{"Bhat", "\[LongEqual]", 
+   FractionBox[
+    RowBox[{"B", "-", 
+     RowBox[{
+      UnderoverscriptBox["\[Sum]", 
+       RowBox[{"q", "=", "0"}], 
+       RowBox[{"p", "-", "1"}]], 
+      RowBox[{
+       SubscriptBox["B", "q"], " ", 
+       SuperscriptBox["s", "q"]}]}]}], 
+    SuperscriptBox["s", "p"]]}], TraditionalForm]], "DisplayFormula",Expressio\
+nUUID->"06f74989-51fb-43f1-a90e-de524460c12e"],
+
+Cell["\<\
+The inverse relation B = s^p Bhat + \[Sum] s^q Bq (q < p) is encoded by \
+SFPMRegularBasisRules. For the first 1PM logarithmic block, B = 2 Log[x], the \
+subtraction depth is three.\
+\>", "Text",ExpressionUUID->"99d77ff6-f3c8-4df3-950b-ccbb0e428c59"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"exampleRule", "=", 
+  RowBox[{"SelectFirst", "[", 
+   RowBox[{
+    RowBox[{"SFPMRegularBasisRules", "[", 
+     RowBox[{"1", ",", "x", ",", "t"}], "]"}], ",", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"First", "[", "#1", "]"}], "===", 
+      RowBox[{"SFPMOriginalBlock", "[", 
+       RowBox[{"1", ",", "1", ",", "1"}], "]"}]}], "&"}]}], "]"}]}]], "Input",\
+
+ CellLabel->"In[10]:=",ExpressionUUID->"b0dfa4ba-445b-4ab7-a69b-8a8692b76a3e"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"SFPMOriginalBlock", "[", 
+   RowBox[{"1", ",", "1", ",", "1"}], "]"}], "\[Rule]", 
+  RowBox[{
+   FractionBox[
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{"2", "+", 
+       RowBox[{"2", " ", 
+        SuperscriptBox["t", "2"]}]}], ")"}], " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"-", "1"}], "+", "x"}], ")"}]}], 
+    RowBox[{"1", "+", 
+     SuperscriptBox["t", "2"]}]], "+", 
+   FractionBox[
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"-", "1"}], "+", 
+       RowBox[{
+        SuperscriptBox["t", "2"], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"-", "2"}], "-", 
+          SuperscriptBox["t", "2"]}], ")"}]}]}], ")"}], " ", 
+     SuperscriptBox[
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"-", "1"}], "+", "x"}], ")"}], "2"]}], 
+    SuperscriptBox[
+     RowBox[{"(", 
+      RowBox[{"1", "+", 
+       SuperscriptBox["t", "2"]}], ")"}], "2"]], "+", 
+   RowBox[{
+    SuperscriptBox[
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"-", "1"}], "+", "x"}], ")"}], "3"], " ", 
+    RowBox[{"SFPMRegularBlockSymbol", "[", 
+     RowBox[{"1", ",", "1", ",", "1"}], "]"}]}]}]}]], "Output",
+ CellChangeTimes->{4.005286054344993*^9, 4.0057076829494877`*^9},
+ CellLabel->"Out[10]=",ExpressionUUID->"6abc636c-5035-4ce6-ab1e-e6ebdabace92"]
+}, Open  ]],
+
+Cell["\<\
+SFPMRegularBlock gives a single divided difference. SFPMRegularBlockRules \
+replaces the inert regular-block symbols in the displayed rules. To assemble \
+the waveform with regular rational coefficients as well, use the regular \
+waveform interface.\
+\>", "Text",ExpressionUUID->"8021f7de-0cbc-4edf-ba4b-bbec3793f060"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"regularTerms32", "=", 
+   RowBox[{"SFPMRegularWaveformTerms", "[", 
+    RowBox[{"3", ",", "2", ",", "x", ",", "t", ",", "L", ",", 
+     RowBox[{"Inactive", "[", "GeneralizedPolyLog", "]"}]}], "]"}]}], ";", 
+  RowBox[{"W32Regular", "=", 
+   RowBox[{"Total", "[", "regularTerms32", "]"}]}], ";"}]], "Input",
+ CellLabel->"In[11]:=",ExpressionUUID->"611ab1e1-3098-41fb-84af-914373b8271b"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Length", "[", "regularTerms32", "]"}]], "Input",
+ CellLabel->"In[12]:=",ExpressionUUID->"f2e55f67-c54a-46ac-a6b3-45f3d4d9ee43"],
+
+Cell[BoxData["196"], "Output",
+ CellChangeTimes->{4.005286054581069*^9, 4.0057076831569*^9},
+ CellLabel->"Out[12]=",ExpressionUUID->"2856e2bd-9783-46d8-a004-e3a7b7cfa7a1"]
+}, Open  ]],
+
+Cell["\<\
+SFPMRegularWaveformW[3,2,x,t,L] assembles the same coefficient with active \
+GeneralizedPolyLog calls. SFPMRegularWaveformH adds the same normalization as \
+SFPMWaveformH. The regular functions retain exact velocity dependence and can \
+contain explicit logarithms. For numerical evaluation very close to x = 1, a \
+Taylor or integral evaluation of the divided differences avoids precision \
+loss from subtraction.\
+\>", "Text",ExpressionUUID->"ae7f97c2-3b8c-41ad-8de3-498c47aad622"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["5  A numerical check at 1PM", "Section",ExpressionUUID->"8e4ec22e-fdd9-46c1-bd36-f19524bda535"],
+
+Cell["\<\
+Evaluate the 1PM modes directly with Mathematica 15\[CloseCurlyQuote]s \
+GeneralizedPolyLog. This comparison checks the original and PN-regular \
+representations at the same physical point.\
+\>", "Text",ExpressionUUID->"8618fdb7-ed80-45d4-873a-a5a03bb9b955"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"v0", "=", 
+   FractionBox["3", "5"]}], ";", 
+  RowBox[{"U0", "=", 
+   FractionBox["3", "5"]}], ";", 
+  RowBox[{"GMoverB", "=", 
+   FractionBox["1", "40"]}], ";", 
+  RowBox[{"x0", "=", 
+   SqrtBox[
+    FractionBox[
+     RowBox[{"1", "-", "v0"}], 
+     RowBox[{"1", "+", "v0"}]]]}], ";", 
+  RowBox[{"t0", "=", 
+   FractionBox[
+    RowBox[{"U0", "+", 
+     SqrtBox[
+      RowBox[{
+       SuperscriptBox["U0", "2"], "+", "1", "-", 
+       SuperscriptBox["v0", "2"]}]]}], 
+    SqrtBox[
+     RowBox[{"1", "-", 
+      SuperscriptBox["v0", "2"]}]]]}], ";", 
+  RowBox[{"L0", "=", 
+   RowBox[{"Log", "[", 
+    RowBox[{"4", " ", "GMoverB"}], "]"}]}], ";"}]], "Input",
+ CellLabel->"In[21]:=",ExpressionUUID->"f77285df-b56c-4ae2-a1a8-c23526c604ba"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"x0", ",", "t0", ",", "L0"}], "}"}]], "Input",
+ CellLabel->"In[22]:=",ExpressionUUID->"acd8a689-4149-494a-a1f9-0e10ac517099"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   FractionBox["1", "2"], ",", "2", ",", 
+   RowBox[{"-", 
+    RowBox[{"Log", "[", "10", "]"}]}]}], "}"}]], "Output",
+ CellChangeTimes->{4.005286108162215*^9},
+ CellLabel->"Out[22]=",ExpressionUUID->"37a252a9-ee06-42cf-a321-126732bd83c0"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ordinary", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"SFPMWaveformH", "[", 
+      RowBox[{"1", ",", "m", ",", 
+       RowBox[{"N", "[", 
+        RowBox[{"x0", ",", "50"}], "]"}], ",", 
+       RowBox[{"N", "[", 
+        RowBox[{"t0", ",", "50"}], "]"}], ",", 
+       RowBox[{"N", "[", 
+        RowBox[{"L0", ",", "50"}], "]"}]}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"m", ",", "0", ",", "2"}], "}"}]}], "]"}]}], ";", 
+  RowBox[{"pnRegular", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"SFPMRegularWaveformH", "[", 
+      RowBox[{"1", ",", "m", ",", 
+       RowBox[{"N", "[", 
+        RowBox[{"x0", ",", "50"}], "]"}], ",", 
+       RowBox[{"N", "[", 
+        RowBox[{"t0", ",", "50"}], "]"}], ",", 
+       RowBox[{"N", "[", 
+        RowBox[{"L0", ",", "50"}], "]"}]}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"m", ",", "0", ",", "2"}], "}"}]}], "]"}]}], ";", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"N", "[", 
+     RowBox[{"ordinary", ",", "10"}], "]"}], ",", 
+    RowBox[{
+     RowBox[{"Max", "[", 
+      RowBox[{"Abs", "[", 
+       RowBox[{"ordinary", "-", "pnRegular"}], "]"}], "]"}], "<", 
+     FractionBox["1", 
+      SuperscriptBox["10", "35"]]}]}], "}"}]}]], "Input",
+ CellLabel->"In[23]:=",ExpressionUUID->"fbddd2d1-1ac6-4738-a3a7-53e88c9af98e"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"2.70092446645876414816468231138653219125`10.15051499783199", "+", 
+      RowBox[{"0``9.719002558871807", " ", "\[ImaginaryI]"}]}], ",", 
+     RowBox[{
+      RowBox[{
+      "-", "0.58370413157327994921854082787404175431`9.692935819463056"}], "+", 
+      RowBox[{
+      "1.56900552074916324508346781909432537379`10.122367523830802", " ", 
+       "\[ImaginaryI]"}]}], ",", 
+     RowBox[{
+      RowBox[{"-", "6.6180113685189836413`9.317996791173528"}], "+", 
+      RowBox[{
+      "44.5141726988597987553`10.145767588684581", " ", "\[ImaginaryI]"}]}]}],
+     "}"}], ",", "True"}], "}"}]], "Output",
+ CellChangeTimes->{4.005286108178349*^9},
+ CellLabel->"Out[23]=",ExpressionUUID->"a08f3a11-fdc1-4042-88b7-decb8b7c20c5"]
+}, Open  ]],
+
+Cell["\<\
+The list orders the modes as m = 0, 1, 2. Mathematica can also evaluate the \
+extracted 3PM block {2,19} at this point.\
+\>", "Text",ExpressionUUID->"0a33709a-1a29-47b6-9c1d-eae059d959b3"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"N", "[", 
+  RowBox[{
+   RowBox[{"block219", "/.", "\[VeryThinSpace]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"\[Alpha]", "\[Rule]", 
+       RowBox[{"SFPMAlpha", "[", 
+        RowBox[{"x0", ",", "t0"}], "]"}]}], ",", 
+      RowBox[{"\[Beta]", "\[Rule]", 
+       RowBox[{"SFPMBeta", "[", 
+        RowBox[{"x0", ",", "t0"}], "]"}]}]}], "}"}]}], ",", "18"}], 
+  "]"}]], "Input",
+ CellLabel->"In[24]:=",ExpressionUUID->"2f44ea8f-0d21-4889-8502-2f439ce41f15"],
+
+Cell[BoxData[
+ RowBox[{"1.14094220222607513903505106047838844317`17.785107113418828", "+", 
+  RowBox[{
+  "2.38792822890775842217079749856419868692`18.105864738489842", " ", 
+   "\[ImaginaryI]"}]}]], "Output",
+ CellChangeTimes->{4.0052861081811323`*^9},
+ CellLabel->"Out[24]=",ExpressionUUID->"2f0fa600-61ed-492f-a1b9-003e6a5413ad"]
+}, Open  ]]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["6  Other orders and exact export", "Section",ExpressionUUID->"1472247b-a495-4073-b0ff-b9524d386df2"],
+
+Cell["\<\
+For any other order, call loadWaveform[n] and use the same extraction \
+functions. The 6PM package automatically loads all three modes from Results/Coefficients/. The held expressions below show how \
+to load it and store the exact 6PM coefficient; remove HoldForm to run them.\
+\>", "Text",ExpressionUUID->"baf7b5d1-d157-4564-a0c8-fb29c247b26b"],
+
+Cell[BoxData[
+ TagBox[
+  RowBox[{
+   RowBox[{"loadWaveform", "[", "6", "]"}], ";", 
+   RowBox[{"W62", "=", 
+    RowBox[{"SFPMWaveformWAlphaBeta", "[", 
+     RowBox[{
+     "6", ",", "2", ",", "x", ",", "t", ",", "L", ",", "\[Alpha]", ",", 
+      "\[Beta]", ",", 
+      RowBox[{"Inactive", "[", "GeneralizedPolyLog", "]"}]}], "]"}]}], ";"}],
+  HoldForm]], "Input",ExpressionUUID->"4843ecbf-102f-4403-b8aa-0f1f2ec61f9d"],
+
+Cell["\<\
+To write an extracted expression as a Wolfram Language file, use Put with a \
+destination of your choice. The example below is held so evaluating the \
+notebook does not write an export.\
+\>", "Text",ExpressionUUID->"a2414571-83c7-427d-97f1-30fed378c14f"],
+
+Cell[BoxData[
+ TagBox[
+  RowBox[{"W32", ">>", 
+   InterpretationBox[
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{"dataDirectory", ",", "\"\<W32-alpha-beta-expression.m\>\""}], 
+      "}"}], "]"}],
+    FileNameJoin[{dataDirectory, "W32-alpha-beta-expression.m"}],
+    Editable->False]}],
+  HoldForm]], "Input",ExpressionUUID->"0c705452-d460-4f6c-9d88-608cc445e712"],
+
+Cell[CellGroupData[{
+
+Cell["Coefficient-row notation", "Subsection",ExpressionUUID->"4cfc5d15-f590-49d5-aded-16f30e74ee51"],
+
+Cell["\<\
+A raw row has seven fields in this order: mode m, weight w, block number j, \
+period exponents, exponent of L, denominator exponents, and numerator \
+monomials. The periods are \[Pi], EulerGamma, \[Zeta](3), \[Zeta](5), and \
+\[Zeta](7), with unused trailing slots omitted. The denominator factors are \
+x, t, x\[Minus]1, x+1, 1+t\.b2, x\.b2+t\.b2, 1+x\.b2t\.b2, and 1+x\.b2.\
+\>", "Text",ExpressionUUID->"c1d078af-8cb5-44e5-ba99-6dacd7e8ac1b"],
+
+Cell["\<\
+Each numerator entry {{a,b}, re, im} stands for (re + i im) x^a t^b. \
+SFPMRowValue decodes the rational part and SFPMRowPeriods restores the \
+explicit constant and scale-log factors.\
+\>", "Text",ExpressionUUID->"c73fb26c-c934-4b6d-926c-fdb47f82efae"]
+}, Open  ]]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["7  Factorized remainder through 6PM", "Section",ExpressionUUID->"4f7ac89f-8b84-44e8-8f67-caf7c35ad6c3"],
+
+Cell["\<\
+The remainder uses the dimensionless emission-time variable tTilde of the \
+factorized time map. It is the function before application of the deflection \
+phase and the propagation operators. Its coefficient at order n is the \
+coefficient of q^n, with q = \[GothicG]/\[Gamma]^2.\
+\>", "Text",ExpressionUUID->"07bb7a6f-3f33-4524-adc3-ea9c36d859bf"],
+
+Cell[BoxData[
+ FormBox[
+  RowBox[{
+   RowBox[{
+    SubscriptBox[
+     OverscriptBox["h", "\"\<~\>\""], 
+     RowBox[{"2", ",", "m"}]], "(", "tTilde", ")"}], "\[LongEqual]", 
+   RowBox[{
+    RowBox[{
+     UnderoverscriptBox["\[Sum]", 
+      RowBox[{"n", "=", "1"}], "6"], 
+     RowBox[{
+      SuperscriptBox["q", "n"], " ", 
+      RowBox[{
+       SubscriptBox[
+        OverscriptBox["W", "\"\<~\>\""], 
+        RowBox[{"2", ",", "m"}]], "(", "n", ")"}]}]}], "+", 
+    SuperscriptBox[
+     RowBox[{"O", "(", "q", ")"}], "7"]}]}], 
+  TraditionalForm]], "DisplayFormula",ExpressionUUID->"d93ec173-21f9-421c-\
+8792-ce0caab316c5"],
+
+Cell["\<\
+PM6V3RawRemainderCoefficients[6,m,x,tTilde,L] returns the six coefficients in \
+order, for any of the modes m = 0, 1, 2. \
+PM6V3RawRemainderAtOrder[n,m,x,tTilde,L] extracts just order n. The shorter \
+call PM6V3RawRemainder[m,x,tTilde,L] selects just 6PM. The reader uses the \
+fixed-x GPL basis for the time derivatives and reads the rational \
+coefficients from the existing waveform files, including both outgoing terms \
+in the 6PM waveform.\
+\>", "Text",ExpressionUUID->"abb26a55-99fc-4c7b-a191-94ed5726edf6"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"Get", "[", 
+   RowBox[{"FileNameJoin", "[", 
+    RowBox[{"{", 
+     RowBox[{
+     "dataDirectory", 
+      ",", "\"\<Schwarzschild_l2_6PM_AnalyticRemainder.m\>\""}], "}"}], 
+    "]"}], "]"}], ";"}]], "Input",
+ CellLabel->"In[17]:=",ExpressionUUID->"5aecfb2a-999f-4572-bf8b-b7691d94be45"],
+
+Cell[CellGroupData[{
+
+Cell["Worked example at 1PM and 2PM", "Subsection",ExpressionUUID->"38158341-6eb0-4324-b92e-0785904da400"],
+
+Cell["\<\
+Choose m = 2 and tTilde = 3/2, using the same speed and impact parameter as \
+in Section 5. This example keeps the coefficients exact with inactive GPLs, \
+then evaluates them with Mathematica 15. The final Boolean checks that the \
+leading remainder is the leading waveform at the same argument.\
+\>", "Text",ExpressionUUID->"00ed8581-482b-4cfd-ad4f-4f0f2e7cc4f7"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"tTilde0", "=", 
+   FractionBox["3", "2"]}], ";", 
+  RowBox[{"q0", "=", 
+   FractionBox["GMoverB", 
+    RowBox[{
+     SuperscriptBox["v0", "2"], " ", 
+     SuperscriptBox[
+      RowBox[{"(", 
+       FractionBox[
+        RowBox[{"1", "+", 
+         SuperscriptBox["x0", "2"]}], 
+        RowBox[{"2", " ", "x0"}]], ")"}], "2"]}]]}], ";", 
+  RowBox[{"remainder12", "=", 
+   RowBox[{"PM6V3RawRemainderCoefficients", "[", 
+    RowBox[{"2", ",", "2", ",", "x0", ",", "tTilde0", ",", "L0", ",", 
+     RowBox[{"Inactive", "[", "GeneralizedPolyLog", "]"}]}], "]"}]}], ";", 
+  RowBox[{"remainder12Numerical", "=", 
+   RowBox[{"N", "[", 
+    RowBox[{
+     RowBox[{"Activate", "[", "remainder12", "]"}], ",", "35"}], "]"}]}], ";", 
+  RowBox[{"leadingWaveform", "=", 
+   RowBox[{"SFPMWaveformW", "[", 
+    RowBox[{"1", ",", "2", ",", 
+     RowBox[{"N", "[", 
+      RowBox[{"x0", ",", "45"}], "]"}], ",", 
+     RowBox[{"N", "[", 
+      RowBox[{"tTilde0", ",", "45"}], "]"}], ",", 
+     RowBox[{"N", "[", 
+      RowBox[{"L0", ",", "45"}], "]"}]}], "]"}]}], ";"}]], "Input",
+ CellLabel->"In[25]:=",ExpressionUUID->"3801a269-68ce-4dd7-8adb-5005830cd418"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"N", "[", 
+    RowBox[{"remainder12Numerical", ",", "12"}], "]"}], ",", 
+   RowBox[{
+    RowBox[{"Abs", "[", 
+     RowBox[{
+      RowBox[{"First", "[", "remainder12Numerical", "]"}], "-", 
+      "leadingWaveform"}], "]"}], "<", 
+    FractionBox["1", 
+     SuperscriptBox["10", "28"]]}]}], "}"}]], "Input",
+ CellLabel->"In[26]:=",ExpressionUUID->"094267f6-9d37-41ad-90de-6cabc7baaec6"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"6.90876628008819876733877829834454022548`11.531402778757885", "-", 
+      RowBox[{
+      "27.89901946561202002506642196588489821531`12.13759121767706", " ", 
+       "\[ImaginaryI]"}]}], ",", 
+     RowBox[{
+      RowBox[{
+      "-", "84.00155913029407074951437311765152754285`11.960720513194092"}], "-", 
+      RowBox[{
+      "99.26992989196383772867718035630976706623`12.03325088139966", " ", 
+       "\[ImaginaryI]"}]}]}], "}"}], ",", "True"}], "}"}]], "Output",
+ CellChangeTimes->{{4.005286094689373*^9, 4.00528611521098*^9}},
+ CellLabel->"Out[26]=",ExpressionUUID->"4e31ad42-2d63-40a7-a2f5-aabd8afe7822"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Assemble all six coefficients", "Subsection",ExpressionUUID->"f4faf829-7f2b-4fc3-8efd-274adc102be5"],
+
+Cell["\<\
+The example below assembles the full remainder through 6PM for m = 2. It also \
+labels the orders of the six coefficients. The calculation is held because \
+the 5PM and 6PM data are large. Evaluate ReleaseHold[fullRemainderExample] to \
+run it. Replace the exact sample values by symbolic x, tTilde and L to retain \
+the kinematic dependence. Change m to 0 or 1 to select another mode.\
+\>", "Text",ExpressionUUID->"4ecb7628-8174-472b-942d-02fe4b727bbe"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"fullRemainderExample", "=", 
+   RowBox[{"HoldComplete", "[", 
+    RowBox[{
+     RowBox[{"remainderCoefficients", "=", 
+      RowBox[{"PM6V3RawRemainderCoefficients", "[", 
+       RowBox[{"6", ",", "2", ",", "x0", ",", "tTilde0", ",", "L0", ",", 
+        RowBox[{"Inactive", "[", "GeneralizedPolyLog", "]"}]}], "]"}]}], ";", 
+     
+     RowBox[{"remainderByOrder", "=", 
+      RowBox[{"AssociationThread", "[", 
+       RowBox[{
+        RowBox[{"Range", "[", "6", "]"}], ",", "remainderCoefficients"}], 
+       "]"}]}], ";", 
+     RowBox[{"remainderThrough6PM", "=", 
+      RowBox[{
+       SuperscriptBox["q", 
+        RowBox[{"Range", "[", "6", "]"}]], ".", "remainderCoefficients"}]}], ";", 
+     RowBox[{"Keys", "[", "remainderByOrder", "]"}]}], "]"}]}], 
+  ";"}]], "Input",
+ CellLabel->"In[27]:=",ExpressionUUID->"584e436e-4fef-4472-98e9-2517e9369491"],
+
+Cell["\<\
+The variable remainderThrough6PM contains the polynomial in q. Substitute q \
+-> q0 for the sample impact parameter. Activate restores the GPLs before \
+numerical evaluation. The coefficient at 6PM is remainderByOrder[6].\
+\>", "Text",ExpressionUUID->"68b69512-1d11-46c6-bf33-7a468ad63cb7"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1050, 820},
+WindowMargins->{{Automatic, Automatic}, {Automatic, Automatic}},
+WindowTitle->"Extracting the Schwarzschild PM waveform",
+Magnification->1.05,
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"555a2ede-3acc-4b6c-bf81-4a6145a79d74"
+]
+(* End of Notebook Content *)
